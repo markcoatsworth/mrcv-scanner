@@ -1,17 +1,36 @@
 #!/usr/bin/env python3
 import argparse
-import io
 import logging
 import sys
 from datetime import datetime
 from pathlib import Path
 
+from model import TransformersBackend
 from parser import load_resumes
-from scorer import score_all, print_rankings
-
-logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
+from scorer import score_all, print_rankings, write_csv
 
 OUTPUT_DIR = Path(__file__).parent / "output"
+
+
+def configure_logging(label: str) -> Path:
+    OUTPUT_DIR.mkdir(exist_ok=True)
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    log_path = OUTPUT_DIR / f"{label}_{timestamp}.log"
+
+    fmt = logging.Formatter("%(asctime)s  %(levelname)-8s  %(message)s", datefmt="%H:%M:%S")
+
+    file_handler = logging.FileHandler(log_path)
+    file_handler.setFormatter(fmt)
+
+    stream_handler = logging.StreamHandler(sys.stdout)
+    stream_handler.setFormatter(fmt)
+
+    root = logging.getLogger()
+    root.setLevel(logging.INFO)
+    root.addHandler(file_handler)
+    root.addHandler(stream_handler)
+
+    return log_path
 
 
 def load_job_description(job_arg: str) -> str:
@@ -28,17 +47,9 @@ def job_label(job_arg: str) -> str:
     return "job"
 
 
-def write_output(content: str, label: str) -> Path:
-    OUTPUT_DIR.mkdir(exist_ok=True)
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    out_path = OUTPUT_DIR / f"{label}_{timestamp}.txt"
-    out_path.write_text(content, encoding="utf-8")
-    return out_path
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Score and rank resumes against a job description using Claude AI."
+        description="Score and rank resumes against a job description using a local AI model."
     )
     parser.add_argument(
         "--job",
@@ -50,39 +61,43 @@ def main() -> None:
         default=str(Path(__file__).parent / "resumes"),
         help="Path to a folder containing resume files (default: ./resumes/).",
     )
+    parser.add_argument(
+        "--model",
+        default="microsoft/Phi-4-mini-instruct",
+        help="HuggingFace model ID (default: microsoft/Phi-4-mini-instruct).",
+    )
     args = parser.parse_args()
+
+    label = job_label(args.job)
+    log_path = configure_logging(label)
 
     job_description = load_job_description(args.job)
     if not job_description:
-        print("Error: job description is empty.", file=sys.stderr)
+        logging.error("Job description is empty.")
         sys.exit(1)
 
     resumes_dir = Path(args.resumes)
     if not resumes_dir.is_dir():
-        print(f"Error: '{args.resumes}' is not a directory.", file=sys.stderr)
+        logging.error(f"'{args.resumes}' is not a directory.")
         sys.exit(1)
 
     resumes = load_resumes(resumes_dir)
     if not resumes:
-        print(f"No supported resume files found in '{args.resumes}'.", file=sys.stderr)
+        logging.error(f"No supported resume files found in '{args.resumes}'.")
         sys.exit(1)
 
-    print(f"Found {len(resumes)} resume(s). Scoring against job description...\n")
+    logging.info(f"Logging to: {log_path}")
+    logging.info(f"Found {len(resumes)} resume(s). Scoring against job description...")
 
-    results = score_all(job_description, resumes)
+    backend = TransformersBackend(model=args.model)
+    results = score_all(backend, job_description, resumes)
 
-    # Capture output so it goes to both stdout and the results file
-    buffer = io.StringIO()
-    _stdout = sys.stdout
-    sys.stdout = buffer
     print_rankings(results)
-    sys.stdout = _stdout
 
-    output_text = buffer.getvalue()
-    print(output_text, end="")
-
-    out_path = write_output(output_text, job_label(args.job))
-    print(f"Results saved to: {out_path}")
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    csv_path = OUTPUT_DIR / f"{label}_{timestamp}.csv"
+    write_csv(results, csv_path)
+    logging.info(f"Results saved to: {csv_path}")
 
 
 if __name__ == "__main__":
