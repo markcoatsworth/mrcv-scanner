@@ -1,0 +1,9 @@
+resumes/*
+!resumes/.gitkeep
+
+output/*
+!output/.gitkeep
+
+.env
+__pycache__/
+*.pyc

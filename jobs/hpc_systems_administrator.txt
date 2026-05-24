@@ -1,0 +1,66 @@
+HPC Systems Administrator
+Research Computing Facility
+
+POSITION SUMMARY
+
+We are seeking an experienced HPC Systems Administrator to join our research computing team.
+In this role you will be responsible for the day-to-day operation, maintenance, and growth of a
+Slurm-based high-performance computing cluster serving a diverse community of researchers. You
+will work closely with faculty, graduate students, and research staff to ensure reliable, high-
+throughput computing resources are available to support cutting-edge scientific work.
+
+RESPONSIBILITIES
+
+- Administer and maintain a multi-node Slurm HPC cluster, including job scheduler configuration,
+  partition management, QOS policies, and fair-share accounting
+- Monitor cluster health, node availability, storage systems, and network fabric; respond to and
+  resolve hardware and software failures with minimal disruption to research workflows
+- Automate system configuration, provisioning, and compliance using Ansible or equivalent
+  infrastructure-as-code tooling; maintain version-controlled playbooks for repeatability
+- Install, configure, and support scientific software stacks, compilers, MPI implementations,
+  and environment module systems (Lmod or similar)
+- Manage user accounts, allocations, and access controls across the shared compute environment;
+  enforce resource policies and coordinate with research groups on scheduling priorities
+- Plan and execute hardware refresh cycles, OS upgrades, and Slurm version migrations with
+  minimal downtime
+- Maintain documentation for system architecture, runbooks, onboarding guides, and user-facing
+  knowledge base articles
+- Provide Tier-2 and Tier-3 support for users submitting batch jobs, debugging job failures, and
+  optimizing parallel workloads
+- Collaborate with network, storage, and research data management teams on infrastructure
+  projects and capacity planning
+- Participate in on-call rotation for critical system incidents
+
+REQUIRED QUALIFICATIONS
+
+- Bachelor's degree in Computer Science, Information Technology, Engineering, or a closely
+  related field
+- Substantial hands-on experience administering Linux systems (RHEL/Rocky/CentOS or equivalent)
+  in a production environment, including kernel tuning, storage management, and network
+  configuration
+- Demonstrated experience operating or supporting a Slurm (or equivalent workload manager such
+  as PBS/Torque, LSF, or Grid Engine) HPC environment
+- Proficiency with configuration management and automation tools (Ansible strongly preferred;
+  Puppet, Chef, or Salt also considered)
+- Solid understanding of distributed systems concepts: parallel file systems (Lustre, GPFS, BeeGFS),
+  high-speed interconnects (InfiniBand, OmniPath), and MPI communication models
+- Experience in a time-share or multi-tenant computing environment where resources are shared
+  across concurrent users and competing workloads
+- Strong scripting skills in Bash and at least one higher-level language (Python preferred)
+- Excellent communication skills and a service-oriented mindset for supporting a research user base
+
+PREFERRED QUALIFICATIONS
+
+- Master's degree or PhD in Computer Science, Computational Science, or a related field
+- Experience supporting GPU compute nodes and CUDA-enabled workloads
+- Familiarity with container technologies in HPC contexts (Singularity/Apptainer)
+- Knowledge of research data management practices and scratch/archive storage tiers
+- Background working within a university, national lab, or other research computing organization
+- Experience with monitoring stacks such as Prometheus, Grafana, or Nagios in an HPC setting
+
+WORK ENVIRONMENT
+
+This position is based in our on-site research computing facility. Occasional off-hours
+availability is required for planned maintenance windows and critical incidents. The role offers
+an intellectually stimulating environment with direct impact on research productivity across
+multiple scientific disciplines.
