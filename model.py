@@ -19,17 +19,18 @@ class TransformersBackend:
         if self._pipe is not None:
             return self._pipe
 
-        from transformers import BitsAndBytesConfig, pipeline
+        import torch
+        from transformers import pipeline
 
         logger.info(f"Loading model: {self.model_name}")
-        quant_config = BitsAndBytesConfig(load_in_4bit=True)
         self._pipe = pipeline(
             "text-generation",
             model=self.model_name,
-            model_kwargs={"quantization_config": quant_config},
-            device_map="auto",
+            dtype=torch.float32,
+            device="cpu",
         )
-        logger.info("Model loaded and ready.")
+        devices = {str(p.device) for p in self._pipe.model.parameters()}
+        logger.info(f"Model loaded. Parameter devices: {devices}")
         return self._pipe
 
     def complete(self, system: str, user: str) -> str:

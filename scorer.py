@@ -1,6 +1,7 @@
 import csv
 import json
 import logging
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -78,10 +79,18 @@ def score_all(
 ) -> list[ScoredResume]:
     results: list[ScoredResume] = []
     total = len(resumes)
+    run_start = time.monotonic()
+
     for i, (filename, text) in enumerate(resumes.items(), 1):
         logger.info(f"Scoring {i}/{total}: {filename}")
+        t0 = time.monotonic()
         result = score_resume(backend, job_description, filename, text)
+        elapsed = time.monotonic() - t0
+        logger.info(f"Finished {filename} in {elapsed:.1f}s")
         results.append(result)
+
+    total_elapsed = time.monotonic() - run_start
+    logger.info(f"All {total} resume(s) scored in {total_elapsed:.1f}s ({total_elapsed/total:.1f}s avg)")
 
     results.sort(key=lambda r: r.score, reverse=True)
     return results
